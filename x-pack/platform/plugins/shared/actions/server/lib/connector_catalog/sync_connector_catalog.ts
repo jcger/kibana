@@ -34,7 +34,7 @@ export const syncConnectorCatalog = async ({
   signal.throwIfAborted();
   const raw = await source.getManifest(options);
   await verifier.verifyManifest(raw);
-  const { catalogVersion, definitions, assets } = parseCatalogManifest(raw, {
+  const { catalogVersion, definitions, assets, hasSkippedDefinitions } = parseCatalogManifest(raw, {
     maxEntries: maxManifestEntries,
     logger,
   });
@@ -90,7 +90,7 @@ export const syncConnectorCatalog = async ({
   }
 
   signal.throwIfAborted();
-  const manifestReplaced = storedManifest?.raw !== raw;
+  const manifestReplaced = !hasSkippedDefinitions && storedManifest?.raw !== raw;
   if (manifestReplaced) {
     await storage.replaceManifest({ raw });
   }

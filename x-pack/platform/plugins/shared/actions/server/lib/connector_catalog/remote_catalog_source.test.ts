@@ -51,11 +51,11 @@ describe('createRemoteCatalogSource', () => {
         responseType: 'arraybuffer',
         maxContentLength: 12345,
         maxRedirects: 0,
+        timeout: 1000,
         configurationUtilities,
         logger,
       })
     );
-    expect(requestMock.mock.calls[0][0]).not.toHaveProperty('timeout');
   });
 
   it('resolves definition and asset paths under the catalog root and reads their bytes', async () => {

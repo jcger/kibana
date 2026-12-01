@@ -52,6 +52,7 @@ export const parseCatalogManifest = (
     throw new Error(`The connector catalog manifest exceeds the entry limit of ${maxEntries}`);
   }
 
+  const skippedDefinitions: string[] = [];
   const definitions = connectors.flatMap((row: unknown, index) => {
     const { id, version, definitionUrl, contentHash } = isRecord(row) ? row : {};
     if (
@@ -61,12 +62,15 @@ export const parseCatalogManifest = (
       !isRelativePath(definitionUrl) ||
       !isNonEmptyString(contentHash)
     ) {
-      const label = isNonEmptyString(id) ? `"${id}"` : `at row ${index + 1}`;
-      logger.warn(`Skipping invalid connector catalog definition ${label}`);
+      skippedDefinitions.push(isNonEmptyString(id) ? `"${id}"` : `row ${index + 1}`);
       return [];
     }
     return [{ id, version, path: definitionUrl, contentHash }];
   });
+  const hasSkippedDefinitions = skippedDefinitions.length > 0;
+  if (hasSkippedDefinitions) {
+    logger.warn(`Skipping invalid connector catalog definitions: ${skippedDefinitions.join(', ')}`);
+  }
 
   const assets = new Map<string, CatalogManifestAssetEntry>();
   for (const [id, metadata] of metadataEntries) {
@@ -86,5 +90,5 @@ export const parseCatalogManifest = (
     }
   }
 
-  return { catalogVersion, definitions, assets: [...assets.values()] };
+  return { catalogVersion, definitions, assets: [...assets.values()], hasSkippedDefinitions };
 };

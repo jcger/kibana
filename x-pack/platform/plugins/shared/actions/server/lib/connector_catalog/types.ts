@@ -41,6 +41,7 @@ export interface ParsedCatalogManifest {
   catalogVersion: string;
   definitions: CatalogManifestDefinitionEntry[];
   assets: CatalogManifestAssetEntry[];
+  hasSkippedDefinitions: boolean;
 }
 
 export interface CatalogSource {

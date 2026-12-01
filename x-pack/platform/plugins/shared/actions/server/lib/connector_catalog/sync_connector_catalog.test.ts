@@ -30,6 +30,7 @@ describe('syncConnectorCatalog', () => {
   let storage: jest.Mocked<ConnectorCatalogStorage>;
   let verifier: jest.Mocked<CatalogVerifier>;
   let controller: AbortController;
+  let logger: ReturnType<typeof loggingSystemMock.createLogger>;
 
   const run = (maxManifestEntries = 10) =>
     syncConnectorCatalog({
@@ -37,12 +38,13 @@ describe('syncConnectorCatalog', () => {
       storage,
       verifier,
       maxManifestEntries,
-      logger: loggingSystemMock.createLogger(),
+      logger,
       signal: controller.signal,
     });
 
   beforeEach(() => {
     controller = new AbortController();
+    logger = loggingSystemMock.createLogger();
     source = {
       getManifest: jest.fn().mockResolvedValue(manifest),
       getDefinition: jest.fn().mockResolvedValue(yaml),
@@ -172,6 +174,33 @@ describe('syncConnectorCatalog', () => {
     expect(source.getDefinition).toHaveBeenCalledTimes(1);
     expect(source.getAsset).toHaveBeenCalledTimes(2);
     expect(storage.replaceManifest).toHaveBeenCalledTimes(1);
+  });
+
+  it('stores valid documents without replacing a manifest when a definition row is skipped', async () => {
+    storage.getManifest.mockResolvedValue({ raw: manifest });
+    source.getManifest.mockResolvedValue(
+      JSON.stringify({
+        catalogVersion,
+        connectors: [
+          { id, version: '2.0.0', definitionUrl: '/invalid.yaml', contentHash },
+          { id: '.other', version, definitionUrl, contentHash },
+        ],
+        typeMetadata: { '.other': { icon: { path: iconPath, contentHash } } },
+      })
+    );
+
+    await expect(run()).resolves.toEqual({
+      definitionsCreated: 1,
+      assetsCreated: 1,
+      manifestReplaced: false,
+    });
+    expect(storage.createDefinition).toHaveBeenCalledWith(
+      expect.objectContaining({ connectorId: '.other' })
+    );
+    expect(storage.createAsset).toHaveBeenCalledWith({ sha256, content: icon.toString('base64') });
+    expect(storage.replaceManifest).not.toHaveBeenCalled();
+    expect(logger.warn).toHaveBeenCalledTimes(1);
+    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining(id));
   });
 
   it('rejects a manifest over the entry limit before any storage access', async () => {

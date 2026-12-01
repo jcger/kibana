@@ -40,6 +40,7 @@ describe('parseCatalogManifest', () => {
         { id: '.example', version: '1.0.0', path: connector.definitionUrl, contentHash },
       ],
       assets: [{ path: icon.path, sha256 }],
+      hasSkippedDefinitions: false,
     });
     expect(logger.warn).not.toHaveBeenCalled();
   });
@@ -78,9 +79,11 @@ describe('parseCatalogManifest', () => {
 
     expect(result.definitions.map(({ id }) => id)).toEqual(['.example']);
     expect(result.assets).toEqual([]);
-    expect(logger.warn).toHaveBeenCalledTimes(2);
-    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('.bad-version'));
-    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('.missing-hash'));
+    expect(result.hasSkippedDefinitions).toBe(true);
+    expect(logger.warn).toHaveBeenCalledTimes(1);
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringMatching(/\.bad-version.*\.missing-hash/)
+    );
   });
 
   it.each(['', 'https://example.com/file', '/file', 'definitions/../file', 'definitions\\file'])(

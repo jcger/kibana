@@ -56,6 +56,7 @@ export const createRemoteCatalogSource = ({
         responseType: 'arraybuffer',
         maxContentLength: maxResponseBytes,
         maxRedirects: 0,
+        timeout: timeoutMs,
         signal: controller.signal,
       });
       return Buffer.isBuffer(data) ? data : Buffer.from(data);

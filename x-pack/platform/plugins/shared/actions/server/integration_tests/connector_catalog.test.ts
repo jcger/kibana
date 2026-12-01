@@ -113,6 +113,7 @@ describe('Connector catalog at start', () => {
     const setupResult = await setupTestServers(
       {
         xpack: {
+          // SLO's resource installer can retry after Elasticsearch shuts down.
           slo: { enabled: false },
           actions: {
             catalog: { enabled: true, url: `http://127.0.0.1:${port}/catalog` },
