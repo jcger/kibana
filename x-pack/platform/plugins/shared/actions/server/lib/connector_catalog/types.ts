@@ -63,6 +63,7 @@ export interface CatalogSyncResult {
   definitionsCreated: number;
   assetsCreated: number;
   manifestReplaced: boolean;
+  manifestUpdateSkipped: boolean;
 }
 
 export interface StoredCatalogManifest {

@@ -90,9 +90,15 @@ export const syncConnectorCatalog = async ({
   }
 
   signal.throwIfAborted();
-  const manifestReplaced = !hasSkippedDefinitions && storedManifest?.raw !== raw;
+  const manifestChanged = storedManifest?.raw !== raw;
+  const manifestUpdateSkipped = manifestChanged && hasSkippedDefinitions;
+  const manifestReplaced = manifestChanged && !hasSkippedDefinitions;
   if (manifestReplaced) {
     await storage.replaceManifest({ raw });
+  } else if (manifestUpdateSkipped) {
+    logger.warn(
+      'The stored connector catalog manifest was kept because some catalog definitions are invalid.'
+    );
   }
-  return { definitionsCreated, assetsCreated, manifestReplaced };
+  return { definitionsCreated, assetsCreated, manifestReplaced, manifestUpdateSkipped };
 };

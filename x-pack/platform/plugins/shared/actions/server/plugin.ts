@@ -1272,7 +1272,7 @@ export class ActionsPlugin implements Plugin<
       sync:
         isEnabled && url
           ? async (signal) => {
-              const { definitionsCreated, assetsCreated, manifestReplaced } =
+              const { definitionsCreated, assetsCreated, manifestReplaced, manifestUpdateSkipped } =
                 await syncConnectorCatalog({
                   source: createRemoteCatalogSource({
                     url,
@@ -1287,7 +1287,7 @@ export class ActionsPlugin implements Plugin<
                   logger,
                   signal,
                 });
-              if (signal.aborted) {
+              if (signal.aborted || manifestUpdateSkipped) {
                 return;
               }
               if (manifestReplaced || definitionsCreated > 0 || assetsCreated > 0) {

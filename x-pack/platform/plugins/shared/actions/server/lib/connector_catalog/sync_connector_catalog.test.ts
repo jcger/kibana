@@ -72,6 +72,7 @@ describe('syncConnectorCatalog', () => {
       definitionsCreated: 1,
       assetsCreated: 1,
       manifestReplaced: true,
+      manifestUpdateSkipped: false,
     });
     const options = { signal: controller.signal };
     const definition = { id, version, path: definitionUrl, contentHash };
@@ -121,6 +122,7 @@ describe('syncConnectorCatalog', () => {
       definitionsCreated: 0,
       assetsCreated: 0,
       manifestReplaced: false,
+      manifestUpdateSkipped: false,
     });
     expect(source.getManifest).toHaveBeenCalledTimes(1);
     expect(source.getDefinition).not.toHaveBeenCalled();
@@ -170,6 +172,7 @@ describe('syncConnectorCatalog', () => {
       definitionsCreated: 0,
       assetsCreated: 1,
       manifestReplaced: true,
+      manifestUpdateSkipped: false,
     });
     expect(source.getDefinition).toHaveBeenCalledTimes(1);
     expect(source.getAsset).toHaveBeenCalledTimes(2);
@@ -193,14 +196,18 @@ describe('syncConnectorCatalog', () => {
       definitionsCreated: 1,
       assetsCreated: 1,
       manifestReplaced: false,
+      manifestUpdateSkipped: true,
     });
     expect(storage.createDefinition).toHaveBeenCalledWith(
       expect.objectContaining({ connectorId: '.other' })
     );
     expect(storage.createAsset).toHaveBeenCalledWith({ sha256, content: icon.toString('base64') });
     expect(storage.replaceManifest).not.toHaveBeenCalled();
-    expect(logger.warn).toHaveBeenCalledTimes(1);
+    expect(logger.warn).toHaveBeenCalledTimes(2);
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining(id));
+    expect(logger.warn).toHaveBeenCalledWith(
+      'The stored connector catalog manifest was kept because some catalog definitions are invalid.'
+    );
   });
 
   it('rejects a manifest over the entry limit before any storage access', async () => {
@@ -240,6 +247,7 @@ describe('syncConnectorCatalog', () => {
       definitionsCreated: 0,
       assetsCreated: 0,
       manifestReplaced: true,
+      manifestUpdateSkipped: false,
     });
     expect(storage.replaceManifest).toHaveBeenCalledWith({ raw: manifest });
   });
@@ -273,6 +281,7 @@ describe('syncConnectorCatalog', () => {
       definitionsCreated: 0,
       assetsCreated: 1,
       manifestReplaced: false,
+      manifestUpdateSkipped: false,
     });
     expect(storage.createAsset).toHaveBeenCalledTimes(1);
     expect(storage.replaceManifest).not.toHaveBeenCalled();
