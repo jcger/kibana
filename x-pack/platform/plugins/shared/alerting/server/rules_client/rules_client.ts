@@ -170,6 +170,7 @@ export class RulesClient {
     this.context = {
       ...context,
       minimumScheduleIntervalInMs: parseDuration(context.minimumScheduleInterval.value),
+      connectorRestrictionCache: new Map(),
     };
   }
 
