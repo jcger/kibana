@@ -5462,6 +5462,15 @@ This is the type of text _investigation guides_ will contain.`;
       expect(unsecuredSavedObjectsClient.create).toHaveBeenCalled();
     });
 
+    test('makes no call while object-level security is off', async () => {
+      const callerActionsClient = await rulesClientParams.getActionsClient();
+
+      await new RulesClient(rulesClientParams).create({ data: getMockData() });
+
+      expect(callerActionsClient.getRestrictedConnectorIds).not.toHaveBeenCalled();
+      expect(unsecuredSavedObjectsClient.create).toHaveBeenCalled();
+    });
+
     test('validates a new key as the caller before the rule is written', async () => {
       const { options, keyActionsClient } = await setupRuleKeyConnectorAccess(rulesClientParams, [
         '1',
