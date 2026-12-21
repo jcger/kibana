@@ -289,13 +289,12 @@ const bulkEnableRulesWithOCC = async (
             const connectorIds = getReferencedConnectorIds(rule.references);
             if (newApiKeyAttributes) {
               await validateNewRuleKeyConnectorAccess(context, {
-                spaceId: context.spaceId,
                 connectorIds,
                 keySet: newApiKeyAttributes,
               });
-            } else {
+            } else if (!rule.attributes.enabled) {
+              // A rule that is already enabled keeps running on its key, so checking it changes nothing.
               await validateRuleKeyConnectorAccess(context, {
-                spaceId: context.spaceId,
                 connectorIds,
                 apiKey: rule.attributes.apiKey,
                 uiamApiKey: rule.attributes.uiamApiKey,

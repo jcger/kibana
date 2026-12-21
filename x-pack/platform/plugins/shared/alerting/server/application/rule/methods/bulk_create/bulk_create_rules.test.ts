@@ -1434,6 +1434,7 @@ describe('bulkCreateRules', () => {
       expect(result.errors).toHaveLength(1);
       expect(result.errors[0].rule.name).toBe('b');
       expect(result.errors[0].message).toBe(`The rule's API key cannot use connector "2"`);
+      expect(result.errors[0].status).toBe(403);
       expect(result.successfulIds).toEqual(['mock-id-1']);
       expect(getPersistedNames()).toEqual(['a']);
       expect(bulkMarkApiKeysForInvalidation).toHaveBeenCalledWith(

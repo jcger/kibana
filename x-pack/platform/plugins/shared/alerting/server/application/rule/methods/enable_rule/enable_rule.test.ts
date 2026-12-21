@@ -1128,13 +1128,16 @@ describe('enable()', () => {
         ...existingRule,
         references,
       });
-      const { options, keyActionsClient } = await setupRuleKeyConnectorAccess(rulesClientParams, [
-        'restricted',
-      ]);
+      const { options, keyActionsClient, getActionsClientWithRequest } =
+        await setupRuleKeyConnectorAccess(rulesClientParams, ['restricted']);
 
       await new RulesClient(options).enableRule({ id: '1' });
 
       expect(rulesClientParams.createAPIKey).not.toHaveBeenCalled();
+      expect(getActionsClientWithRequest).toHaveBeenCalledTimes(1);
+      expect(getActionsClientWithRequest.mock.calls[0][0].headers.authorization).toBe(
+        'ApiKey MTIzOmFiYw=='
+      );
       expect(keyActionsClient.ensureConnectorsUsable).toHaveBeenCalledWith(['restricted']);
       expect(unsecuredSavedObjectsClient.create).toHaveBeenCalledTimes(1);
     });

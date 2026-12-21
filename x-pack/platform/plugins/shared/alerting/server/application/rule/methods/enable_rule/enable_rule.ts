@@ -177,7 +177,6 @@ async function enableWithOCC(context: RulesClientContext, params: EnableRulePara
     const connectorIds = getReferencedConnectorIds(alert.references);
     if (existingApiKey) {
       await validateRuleKeyConnectorAccess(context, {
-        spaceId: context.spaceId,
         connectorIds,
         apiKey: existingApiKey,
         uiamApiKey: attributes.uiamApiKey,
@@ -185,7 +184,6 @@ async function enableWithOCC(context: RulesClientContext, params: EnableRulePara
       });
     } else {
       await validateNewRuleKeyConnectorAccess(context, {
-        spaceId: context.spaceId,
         connectorIds,
         keySet: apiKeyAttributes,
       });

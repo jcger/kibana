@@ -347,7 +347,6 @@ async function updateRuleAttributes<Params extends RuleParams = never>({
   });
 
   await validateNewRuleKeyConnectorAccess(context, {
-    spaceId: context.spaceId,
     connectorIds: updateRuleData.actions.map(({ id }) => id),
     keySet: apiKeyAttributes,
   });

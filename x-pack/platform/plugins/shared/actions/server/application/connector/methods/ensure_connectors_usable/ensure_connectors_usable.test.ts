@@ -31,7 +31,8 @@ const found = (id: string, actionTypeId = '.type-a') => ({
 const setup = ({
   enabled = true,
   enforced = true,
-}: { enabled?: boolean; enforced?: boolean } = {}) => {
+  inMemoryConnectors = [],
+}: { enabled?: boolean; enforced?: boolean; inMemoryConnectors?: Array<{ id: string }> } = {}) => {
   const securityService = securityServiceMock.createStart();
   const scoped = { ...securityServiceMock.createScopedOls(), enabled: enforced };
   const ols = securityServiceMock.createOls();
@@ -42,6 +43,7 @@ const setup = ({
   const context = {
     request: httpServerMock.createKibanaRequest(),
     securityService,
+    inMemoryConnectors,
     unsecuredSavedObjectsClient,
     authorization,
     actionTypeRegistry: {
@@ -101,6 +103,60 @@ describe('ensureConnectorsUsable', () => {
       data: { connectorId: 'b' },
     });
     expect(scoped.authorizeObjectAccess).not.toHaveBeenCalled();
+  });
+
+  it('refuses a connector that bulkGet reports as forbidden', async () => {
+    const { context, unsecuredSavedObjectsClient } = setup();
+    unsecuredSavedObjectsClient.bulkGet.mockResolvedValue({
+      saved_objects: [
+        { id: 'a', type: 'action', error: { statusCode: 403, error: 'Forbidden', message: 'x' } },
+      ],
+    } as never);
+
+    await expect(ensureConnectorsUsable({ context, ids: ['a'] })).rejects.toMatchObject({
+      message: 'Unable to use connector "a"',
+      output: { statusCode: 403 },
+      data: { connectorId: 'a' },
+    });
+  });
+
+  it('rethrows an error item that is not a 404 or a 403', async () => {
+    const { context, unsecuredSavedObjectsClient } = setup();
+    const error = { statusCode: 400, error: 'Bad Request', message: 'bad id' };
+    unsecuredSavedObjectsClient.bulkGet.mockResolvedValue({
+      saved_objects: [{ id: 'a', type: 'action', error }],
+    } as never);
+
+    await expect(ensureConnectorsUsable({ context, ids: ['a'] })).rejects.toBe(error);
+  });
+
+  it('skips in-memory connectors', async () => {
+    const { context, scoped, unsecuredSavedObjectsClient, authorization } = setup({
+      inMemoryConnectors: [{ id: 'preconfigured' }],
+    });
+    unsecuredSavedObjectsClient.bulkGet.mockResolvedValue({
+      saved_objects: [found('a')],
+    } as never);
+    scoped.authorizeObjectAccess.mockResolvedValue(new Map([['a', { status: 'allowed' }]]));
+
+    await expect(
+      ensureConnectorsUsable({ context, ids: ['preconfigured', 'a'] })
+    ).resolves.toBeUndefined();
+
+    expect(unsecuredSavedObjectsClient.bulkGet).toHaveBeenCalledWith([{ type: 'action', id: 'a' }]);
+    expect(authorization.ensureAuthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('makes no call when every connector is in memory', async () => {
+    const { context, unsecuredSavedObjectsClient } = setup({
+      inMemoryConnectors: [{ id: 'preconfigured' }],
+    });
+
+    await expect(
+      ensureConnectorsUsable({ context, ids: ['preconfigured'] })
+    ).resolves.toBeUndefined();
+
+    expect(unsecuredSavedObjectsClient.bulkGet).not.toHaveBeenCalled();
   });
 
   it('refuses with a connector of the type when the privilege check gives 403', async () => {

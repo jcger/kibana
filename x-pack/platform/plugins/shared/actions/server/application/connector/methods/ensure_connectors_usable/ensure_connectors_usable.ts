@@ -30,12 +30,18 @@ const unusableConnectorError = (connectorId: string) =>
     connectorId,
   });
 
-/** Throws unless the request's credential can run every given stored connector. */
+/**
+ * Throws unless the request's credential can run every given stored connector. In-memory
+ * connectors are skipped.
+ */
 export const ensureConnectorsUsable = async ({
   context,
   ids,
 }: EnsureConnectorsUsableParams): Promise<void> => {
-  if (ids.length === 0 || !getConnectorOls(context)) {
+  const storedIds = ids.filter(
+    (id) => !context.inMemoryConnectors.some((connector) => connector.id === id)
+  );
+  if (storedIds.length === 0 || !getConnectorOls(context)) {
     return;
   }
 
@@ -43,12 +49,16 @@ export const ensureConnectorsUsable = async ({
   // see comes back as an error item.
   const { saved_objects: connectors } =
     await context.unsecuredSavedObjectsClient.bulkGet<RawAction>(
-      ids.map((id) => ({ type: ACTION_SAVED_OBJECT_TYPE, id }))
+      storedIds.map((id) => ({ type: ACTION_SAVED_OBJECT_TYPE, id }))
     );
   const connectorIdsByType = new Map<string, string[]>();
   for (const connector of connectors) {
     if (isSavedObjectErrorResult(connector)) {
-      throw unusableConnectorError(connector.id);
+      const { statusCode } = connector.error;
+      if (statusCode === 404 || statusCode === 403) {
+        throw unusableConnectorError(connector.id);
+      }
+      throw connector.error;
     }
 
     const { id, attributes } = connector;
@@ -80,9 +90,9 @@ export const ensureConnectorsUsable = async ({
         esClient: context.scopedClusterClient.asInternalUser,
       }),
     },
-    { ids }
+    { ids: storedIds }
   );
-  const deniedConnectorId = ids.find((id) => decisions.get(id)?.status !== 'allowed');
+  const deniedConnectorId = storedIds.find((id) => decisions.get(id)?.status !== 'allowed');
   if (deniedConnectorId) {
     throw unusableConnectorError(deniedConnectorId);
   }

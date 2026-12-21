@@ -21,8 +21,6 @@ import { RULE_SAVED_OBJECT_TYPE } from '../../saved_objects';
 
 export const mockedDateString = '2019-02-12T21:01:22.479Z';
 
-export const CALLER_PRINCIPAL = { type: 'user', id: 'u_caller' } as const;
-
 /**
  * Enables object-level security for rule keys: the caller's actions client reports the given
  * connectors as restricted, and each key request gets `keyActionsClient`.
@@ -36,7 +34,6 @@ export const setupRuleKeyConnectorAccess = async <Params extends jest.Mocked<Con
 
   const ols = securityServiceMock.createOls();
   const scopedOls = securityServiceMock.createScopedOls();
-  scopedOls.getPrincipal.mockResolvedValue(CALLER_PRINCIPAL);
   ols.asScoped.mockReturnValue(scopedOls);
 
   const keyActionsClient = actionsClientMock.create();

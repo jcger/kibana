@@ -173,6 +173,20 @@ describe('resolveRuleAPIKey', () => {
   });
 
   describe('create path (no existing rule, cloneApiKeysOnCreate false)', () => {
+    test('reuses the caller key without a grant when object-level security is on', async () => {
+      const context = createMockContext({
+        ols: {} as RulesClientContext['ols'],
+        isAuthenticationTypeAPIKey: jest.fn().mockReturnValue(true),
+      });
+
+      const result = await resolveRuleAPIKey(context, 'test-rule', true);
+
+      expect(result).toEqual({ createdAPIKey: userKey, isAuthTypeApiKey: true });
+      expect(context.getAuthenticationAPIKey).toHaveBeenCalledWith('test-rule-user-created');
+      expect(context.createAPIKey).not.toHaveBeenCalled();
+      expect(context.cloneAPIKey).not.toHaveBeenCalled();
+    });
+
     test('uses getAuthenticationAPIKey when request is API-key-authed', async () => {
       const context = createMockContext({
         isAuthenticationTypeAPIKey: jest.fn().mockReturnValue(true),

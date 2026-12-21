@@ -73,7 +73,6 @@ const API_KEY = Buffer.from('key-id:key-secret').toString('base64');
 const UIAM_API_KEY = Buffer.from('uiam-id:essu_secret').toString('base64');
 
 const baseParams = {
-  spaceId: 'space-1',
   connectorIds: ['restricted', 'public'],
   apiKey: API_KEY,
 };
@@ -224,7 +223,6 @@ describe('validateNewRuleKeyConnectorAccess', () => {
 
     await expect(
       validateNewRuleKeyConnectorAccess(options, {
-        spaceId: 'space-1',
         connectorIds: ['restricted'],
         keySet,
       })
@@ -250,7 +248,6 @@ describe('validateNewRuleKeyConnectorAccess', () => {
 
     await expect(
       validateNewRuleKeyConnectorAccess(options, {
-        spaceId: 'space-1',
         connectorIds: ['restricted'],
         keySet: { apiKey: API_KEY, apiKeyCreatedByUser: true },
       })
@@ -264,7 +261,6 @@ describe('validateNewRuleKeyConnectorAccess', () => {
     const { options } = await setupRuleKeyConnectorAccess(rulesClientParams, ['restricted']);
 
     await validateNewRuleKeyConnectorAccess(options, {
-      spaceId: 'space-1',
       connectorIds: ['restricted'],
       keySet,
     });

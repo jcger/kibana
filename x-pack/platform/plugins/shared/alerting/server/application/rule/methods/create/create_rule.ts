@@ -208,7 +208,6 @@ export async function createRule<Params extends RuleParams = never>(
 
   await withSpan({ name: 'validateRuleKeyConnectorAccess', type: 'rules' }, () =>
     validateNewRuleKeyConnectorAccess(context, {
-      spaceId: context.spaceId,
       connectorIds: data.actions.map(({ id: connectorId }) => connectorId),
       keySet: apiKeyProps,
     })

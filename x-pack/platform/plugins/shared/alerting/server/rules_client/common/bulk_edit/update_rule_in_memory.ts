@@ -254,7 +254,6 @@ async function prepareApiKeys(
   // Every edit that gives the rule a new key is checked, even one that changes no action. A
   // refused key is invalidated right away, since the rule fails and never holds it.
   await validateNewRuleKeyConnectorAccess(context, {
-    spaceId: context.spaceId,
     connectorIds: getReferencedConnectorIds(references),
     keySet: apiKeyAttributes,
   });

@@ -245,7 +245,6 @@ export const prepareUpdate = async <Params extends RuleParams>({
     }
     // A refused key is invalidated below, with the other keys of rules that failed.
     await validateRuleKeyConnectorAccess(context, {
-      spaceId: context.spaceId,
       connectorIds: data.actions.map((action) => action.id),
       apiKey: apiKeyAttributes.apiKey,
       uiamApiKey: apiKeyAttributes.uiamApiKey,

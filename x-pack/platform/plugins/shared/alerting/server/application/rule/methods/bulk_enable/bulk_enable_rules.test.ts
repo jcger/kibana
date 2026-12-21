@@ -1063,6 +1063,28 @@ describe('bulkEnableRules', () => {
       ]);
       expect(bulkMarkApiKeysForInvalidation).not.toHaveBeenCalled();
     });
+
+    test('does not check the key of a rule that is already enabled', async () => {
+      const retainedKey = Buffer.from('123:abc').toString('base64');
+      mockCreatePointInTimeFinderAsInternalUser({
+        saved_objects: [
+          withConnector(enabledRuleForBulkOps1, {
+            name: 'enabled-restricted-rule',
+            connectorId: 'restricted',
+            apiKey: retainedKey,
+          }),
+          publicRule,
+        ],
+      });
+      const { options, keyActionsClient } = await setup();
+      refuseConnector(keyActionsClient, 'restricted');
+
+      const result = await new RulesClient(options).bulkEnableRules({ filter: 'fake_filter' });
+
+      expect(result.errors).toEqual([]);
+      expect(keyActionsClient.ensureConnectorsUsable).not.toHaveBeenCalled();
+      expect(bulkMarkApiKeysForInvalidation).not.toHaveBeenCalled();
+    });
   });
 
   describe('lastRun outcome message migration', () => {

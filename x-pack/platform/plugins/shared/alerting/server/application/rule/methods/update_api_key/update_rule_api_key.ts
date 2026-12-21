@@ -122,7 +122,6 @@ async function updateApiKeyWithOCC(context: RulesClientContext, { id }: UpdateAp
 
   // The rule keeps its previous key when the new one is refused.
   await validateNewRuleKeyConnectorAccess(context, {
-    spaceId: context.spaceId,
     connectorIds: getReferencedConnectorIds(references),
     keySet: apiKeyAttributes,
   });

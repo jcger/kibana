@@ -161,7 +161,6 @@ export async function cloneRule<Params extends RuleParams = never>(
   });
 
   await validateNewRuleKeyConnectorAccess(context, {
-    spaceId: context.spaceId,
     connectorIds: getReferencedConnectorIds(ruleSavedObject.references),
     keySet: apiKeyAttributes,
   });

@@ -18,7 +18,6 @@ import type { RawRule } from '../../types';
 import type { RulesClientContext } from '../types';
 
 export interface ValidateRuleKeyConnectorAccessParams {
-  spaceId: string;
   connectorIds: string[];
   /** The rule's Elasticsearch API key as stored on the rule: `base64(id:key)`. */
   apiKey: string | null;
@@ -43,15 +42,9 @@ export const getReferencedConnectorIds = (references: SavedObjectReference[] = [
  */
 export const validateRuleKeyConnectorAccess = async (
   context: RulesClientContext,
-  {
-    spaceId,
-    connectorIds,
-    apiKey,
-    uiamApiKey,
-    uiamApiKeyExternal,
-  }: ValidateRuleKeyConnectorAccessParams
+  { connectorIds, apiKey, uiamApiKey, uiamApiKeyExternal }: ValidateRuleKeyConnectorAccessParams
 ): Promise<void> => {
-  const { ols, getActionsClientWithRequest } = context;
+  const { ols, getActionsClientWithRequest, spaceId } = context;
   if (!ols || (!apiKey && !uiamApiKey)) {
     return;
   }
@@ -112,14 +105,12 @@ export const validateRuleKeyConnectorAccess = async (
 export const validateNewRuleKeyConnectorAccess = async (
   context: RulesClientContext,
   {
-    spaceId,
     connectorIds,
     keySet: { apiKey, apiKeyCreatedByUser, uiamApiKey, uiamApiKeyExternal },
-  }: { spaceId: string; connectorIds: string[]; keySet: RuleKeySet }
+  }: { connectorIds: string[]; keySet: RuleKeySet }
 ): Promise<void> => {
   try {
     await validateRuleKeyConnectorAccess(context, {
-      spaceId,
       connectorIds,
       apiKey,
       uiamApiKey,
